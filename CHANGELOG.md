@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.1 - 2026-12-27
+
+### Bug Fixes
+
+- Bind each fresh run to its own Claude session. The transcript used to be found by prompt text, so two overlapping runs in one directory with the same prompt could pick the same file: one returned the other's answer with exit code 0 and stopped its own Claude mid-turn. Claude now starts with a generated `--session-id`, and fya reads that session's transcript directly. A `--session-id` passed by the caller is used the same way, and an empty one is rejected. Runs with `--resume`, `--continue`, `--fork-session`, `--from-pr` or `--worktree` still search by prompt text.
+- Keep colons at the end of lines in `stream-json` output. One trailing colon was removed from every line of assistant text, which broke YAML keys and Python block headers in both the message events and the final result. The text now passes through unchanged, as with native `claude -p`, so progress lines such as `Committing:` show their colon again.
+- Report invalid flags on stderr only. The parse error was also printed to stdout, which put a plain-text line into the output that `stream-json` consumers read.
+- Restore the commit timestamp in the version of binaries built with `make build` on Linux.
+- Fix the live parity script, which failed because it looked for text events fya no longer emits.
+
+### Improvements
+
+- Update jsonschema to v6.0.3, which corrects `--json-schema` validation in a few edge cases. `const`, and `enum` lists that mix strings and numbers, no longer accept the number `1` for the string `"1"`. `uniqueItems` no longer treats those two as duplicates, and `format: email` rejects an address with an unclosed quote.
+- Update lgr to v0.14.1 and refresh the other dependencies.
+
 ## v0.4.0 - 2026-08-05
 
 ### New Features
